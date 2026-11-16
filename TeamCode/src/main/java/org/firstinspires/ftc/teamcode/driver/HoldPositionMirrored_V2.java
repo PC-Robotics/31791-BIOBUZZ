@@ -6,9 +6,12 @@ import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.DRIVE_KD;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.DRIVE_KI;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.DRIVE_KP;
+import static org.firstinspires.ftc.teamcode.support.ConstantsPID.ODOMETRY_X_OFFSET;
+import static org.firstinspires.ftc.teamcode.support.ConstantsPID.ODOMETRY_Y_OFFSET;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.STRAFE_KD;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.STRAFE_KI;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.STRAFE_KP;
+import static org.firstinspires.ftc.teamcode.support.ConstantsPID.WINDMILL_LAUNCH_SPEED;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.YAW_KD;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.YAW_KI;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.YAW_KP;
@@ -84,7 +87,8 @@ public class HoldPositionMirrored_V2 extends OpMode {
     private DcMotor intake;
     private CRServo leftIntakeServo;
     private CRServo rightIntakeServo;
-    private CRServo windmillServo;
+    private CRServo leftFeed;
+    private CRServo rightFeed;
 
     private GoBildaPinpointDriver odo;
     private AprilTagDetector aprilTagDetector;
@@ -189,7 +193,8 @@ public class HoldPositionMirrored_V2 extends OpMode {
         rightRearDrive = hardwareMap.get(DcMotor.class, "right_back_drive");
         intake = hardwareMap.get(DcMotor.class, "intake");
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
-        windmillServo = hardwareMap.get(CRServo.class, "windmillServo");
+        leftFeed = hardwareMap.get(CRServo.class, "leftFeed");
+        rightFeed = hardwareMap.get(CRServo.class, "rightFeed");
         leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
         rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
 
@@ -218,15 +223,16 @@ public class HoldPositionMirrored_V2 extends OpMode {
 
         leftIntakeServo.setPower(0);
         rightIntakeServo.setPower(0);
-        windmillServo.setPower(0);
+        leftFeed.setPower(0);
+        rightFeed.setPower(0);
         launcher.setVelocity(0);
 
-        odo.setOffsets(-84.0, -168.0, DistanceUnit.MM);
+        odo.setOffsets(ODOMETRY_X_OFFSET, ODOMETRY_Y_OFFSET, DistanceUnit.MM);
         odo.setEncoderResolution(
                 GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
         odo.setEncoderDirections(
-                GoBildaPinpointDriver.EncoderDirection.FORWARD,
-                GoBildaPinpointDriver.EncoderDirection.FORWARD);
+                GoBildaPinpointDriver.EncoderDirection.REVERSED,
+                GoBildaPinpointDriver.EncoderDirection.REVERSED);
 
         odo.resetPosAndIMU();
         odo.update();
@@ -269,7 +275,8 @@ public class HoldPositionMirrored_V2 extends OpMode {
         setDrivePower(0, 0, 0, 0);
         setIntakePower(0);
         launcher.setVelocity(0);
-        windmillServo.setPower(0);
+        leftFeed.setPower(0);
+        rightFeed.setPower(0);
     }
 
     // ==================================================================
@@ -568,12 +575,13 @@ public class HoldPositionMirrored_V2 extends OpMode {
         boolean manualWindmill = gamepad1.left_bumper || gamepad2.left_bumper;
 
         double windmillPower = 0.0;
-        if (autoFeed || manualWindmill) windmillPower = 1.0;
+        if (autoFeed || manualWindmill) windmillPower = WINDMILL_LAUNCH_SPEED;
 
         if (gamepad1.dpad_left || gamepad2.dpad_left) windmillPower = -1.0;
         if (gamepad1.dpad_right || gamepad2.dpad_right) windmillPower = 1.0;
 
-        windmillServo.setPower(windmillPower);
+        leftFeed.setPower(windmillPower);
+        rightFeed.setPower(windmillPower);
 
         // While auto-feeding, also run intake gently to dislodge stuck balls.
         // NOTE: set after handleIntake() so it adds on top of driver control.

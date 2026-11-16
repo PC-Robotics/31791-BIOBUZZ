@@ -32,10 +32,13 @@ public class ConstantsPID
     public static final double YAW_MAX_AUTO = 0.8;
 
     //Constants dealing with launch velocity
-    public static double LAUNCHER_TARGET_VELOCITY = 1275; // Target launcher speed for pollen
-    public static double LAUNCHER_MIN_VELOCITY = 50; // An offset from target
-    public static double LAUNCHER_THRESHOLD = 50;
+    public static final double LAUNCHER_TARGET_VELOCITY = 1170; // Target launcher speed for pollen
+    public static final double LAUNCHER_MIN_VELOCITY = 50; // An offset from target
+    public static final double LAUNCHER_THRESHOLD = 50;
 
+    public static final double ODOMETRY_X_OFFSET = -86;
+    public static final double ODOMETRY_Y_OFFSET = -50;
+    public static final double WINDMILL_LAUNCH_SPEED = 1;
 
 
 }

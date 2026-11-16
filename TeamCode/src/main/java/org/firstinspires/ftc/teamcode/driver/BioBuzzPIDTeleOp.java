@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.driver;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
+import static org.firstinspires.ftc.teamcode.support.ConstantsPID.WINDMILL_LAUNCH_SPEED;
+
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -324,7 +326,7 @@ public class BioBuzzPIDTeleOp extends LinearOpMode {
         // Once the launcher gets up to speed, feed balls and slowly run intake to dislodge
         // stuck balls
         if (launches > 0 && launcher.getVelocity() > (launcher_target_velocity - LAUNCHER_MIN_VELOCITY)) {
-            windmillServo.setPower(1);
+            windmillServo.setPower(WINDMILL_LAUNCH_SPEED);
             intakePower += 0.5;
         } else if (!gamepad1.left_bumper) {
             windmillServo.setPower(0);

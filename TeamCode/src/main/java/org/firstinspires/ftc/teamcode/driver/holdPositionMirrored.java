@@ -8,12 +8,15 @@ import static org.firstinspires.ftc.teamcode.support.ConstantsPID.DRIVE_KI;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.DRIVE_KP;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.DRIVE_MAX_AUTO;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.DRIVE_TOLERANCE;
+import static org.firstinspires.ftc.teamcode.support.ConstantsPID.ODOMETRY_X_OFFSET;
+import static org.firstinspires.ftc.teamcode.support.ConstantsPID.ODOMETRY_Y_OFFSET;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.STRAFE_DEADBAND;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.STRAFE_KD;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.STRAFE_KI;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.STRAFE_KP;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.STRAFE_MAX_AUTO;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.STRAFE_TOLERANCE;
+import static org.firstinspires.ftc.teamcode.support.ConstantsPID.WINDMILL_LAUNCH_SPEED;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.YAW_DEADBAND;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.YAW_KD;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.YAW_KI;
@@ -139,7 +142,6 @@ public class holdPositionMirrored extends OpMode {
 
         // PID coefficients
         launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER, new PIDFCoefficients(40, 0, 0, 12.5));
-
         // Start servos in off position
         leftIntakeServo.setPower(0);
         rightIntakeServo.setPower(0);
@@ -150,11 +152,11 @@ public class holdPositionMirrored extends OpMode {
 
 
         // ODOMETRY ================================================================================
-        odo.setOffsets(0, -4.0, DistanceUnit.MM);
+        odo.setOffsets(ODOMETRY_X_OFFSET, ODOMETRY_Y_OFFSET, DistanceUnit.MM);
 
         // Odo initialization
         odo.setEncoderResolution(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.FORWARD, GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        odo.setEncoderDirections(GoBildaPinpointDriver.EncoderDirection.REVERSED, GoBildaPinpointDriver.EncoderDirection.REVERSED);
         odo.resetPosAndIMU();
         odo.update();
 
@@ -364,7 +366,7 @@ public class holdPositionMirrored extends OpMode {
         // Once the launcher gets up to speed, feed balls and slowly run intake to dislodge
         // stuck balls
         if (launches > 0 && launcher.getVelocity() > (launcher_target_velocity - LAUNCHER_MIN_VELOCITY)) {
-            windmillServo.setPower(1);
+            windmillServo.setPower(WINDMILL_LAUNCH_SPEED);
             intakePower += 0.5;
         } else if (!gamepad1.left_bumper) {
             windmillServo.setPower(0);

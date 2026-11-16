@@ -2,6 +2,8 @@ package org.firstinspires.ftc.teamcode.driver;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
+import static org.firstinspires.ftc.teamcode.support.ConstantsPID.WINDMILL_LAUNCH_SPEED;
+
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.CRServo;
@@ -10,6 +12,7 @@ import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
+import org.firstinspires.ftc.teamcode.support.ConstantsPID.*;
 
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
@@ -33,7 +36,6 @@ public class BioBuzzPositionLockTeleOp extends LinearOpMode {
 
     // Hardware
     private DriveBasePID robot;
-    private AprilTagDetector aprilTagDetector;
     private DcMotorEx launcher;
     private DcMotor intake;
     private CRServo leftIntakeServo;
@@ -62,7 +64,7 @@ public class BioBuzzPositionLockTeleOp extends LinearOpMode {
         robot.init();
 
         // Initialize AprilTag Camera Detector & Dashboard Stream
-        aprilTagDetector = new AprilTagDetector();
+        AprilTagDetector aprilTagDetector = new AprilTagDetector();
         aprilTagDetector.init(hardwareMap, telemetry);
 
         // Initialize Launcher & Intake Actuators
@@ -135,7 +137,7 @@ public class BioBuzzPositionLockTeleOp extends LinearOpMode {
 
         if (sticksActive) {
             driveState = DriveState.DRIVE;
-        } else if (!sticksActive && driveState == DriveState.DRIVE) {
+        } else if (driveState == DriveState.DRIVE) {
             Pose2D pose = robot.getRobotPosition();
             lockX = pose.getX(DistanceUnit.INCH);
             lockY = pose.getY(DistanceUnit.INCH);
@@ -201,7 +203,7 @@ public class BioBuzzPositionLockTeleOp extends LinearOpMode {
         }
 
         if (launches > 0 && launcher.getVelocity() > (launcher_target_velocity - LAUNCHER_MIN_VELOCITY)) {
-            windmillServo.setPower(1);
+            windmillServo.setPower(WINDMILL_LAUNCH_SPEED);
             intakePower += 0.5;
         } else if (!gamepad1.left_bumper) {
             windmillServo.setPower(0);
