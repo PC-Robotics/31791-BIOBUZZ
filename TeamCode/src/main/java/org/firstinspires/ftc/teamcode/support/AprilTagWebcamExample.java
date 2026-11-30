@@ -19,6 +19,6 @@ public class AprilTagWebcamExample extends OpMode {
         aprilTagWebcam.update();
         AprilTagClusterDetection blueScoring = aprilTagWebcam.getTagBySpecificName("BLUE SCORING");
         aprilTagWebcam.displayDetectionTelemetry(blueScoring);
-
+        telemetry.addLine(Boolean.toString(aprilTagWebcam.clusterIsVisible("BlueScoring")));
     }
 }

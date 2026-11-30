@@ -11,12 +11,6 @@ import java.util.List;
 public class AprilTagReposition extends OpMode {
     AprilTagWebcam aprilTagWebcam = new AprilTagWebcam();
     boolean isRed = true;
-    /* left -> right
-    red tipped: 30, 31, 32, 33
-    red initial: 34, 35, 36, 37
-    blue tipped: 38, 39, 40, 41
-    blue initial: 42, 43, 44, 45
-    */
 
     @Override
     public void init() {

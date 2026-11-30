@@ -81,6 +81,10 @@ public class AprilTagWebcam {
         return null;
     }
 
+    public boolean clusterIsVisible(String name) {
+        return getTagBySpecificName(name) != null;
+    }
+
     public void stop() {
         if(visionPortal != null) {
             visionPortal.close();
