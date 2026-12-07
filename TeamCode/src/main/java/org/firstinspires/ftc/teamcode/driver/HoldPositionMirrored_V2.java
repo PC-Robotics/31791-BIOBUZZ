@@ -1,20 +1,29 @@
-// This file has been AI Generated.
+// This file has been AI Generated and human modified
 package org.firstinspires.ftc.teamcode.driver;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
 
+import static org.firstinspires.ftc.teamcode.support.ConstantsPID.DRIVE_DEADBAND;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.DRIVE_KD;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.DRIVE_KI;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.DRIVE_KP;
+import static org.firstinspires.ftc.teamcode.support.ConstantsPID.DRIVE_MAX_AUTO;
+import static org.firstinspires.ftc.teamcode.support.ConstantsPID.DRIVE_TOLERANCE;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.ODOMETRY_X_OFFSET;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.ODOMETRY_Y_OFFSET;
+import static org.firstinspires.ftc.teamcode.support.ConstantsPID.STRAFE_DEADBAND;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.STRAFE_KD;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.STRAFE_KI;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.STRAFE_KP;
+import static org.firstinspires.ftc.teamcode.support.ConstantsPID.STRAFE_MAX_AUTO;
+import static org.firstinspires.ftc.teamcode.support.ConstantsPID.STRAFE_TOLERANCE;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.WINDMILL_LAUNCH_SPEED;
+import static org.firstinspires.ftc.teamcode.support.ConstantsPID.YAW_DEADBAND;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.YAW_KD;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.YAW_KI;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.YAW_KP;
+import static org.firstinspires.ftc.teamcode.support.ConstantsPID.YAW_MAX_AUTO;
+import static org.firstinspires.ftc.teamcode.support.ConstantsPID.YAW_TOLERANCE;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
@@ -38,41 +47,6 @@ import org.firstinspires.ftc.teamcode.support.PIDController;
 
 import java.util.Locale;
 
-/**
- * Hold Position with active disturbance rejection.
- *
- * How interference (pushes / spins) is handled:
- *
- * 1. VELOCITY DAMPING - While holding, measured odometry velocity is fed back
- *    negatively on top of the position PID. A push or spin creates velocity
- *    BEFORE it creates much position error, so the robot resists instantly
- *    instead of waiting to drift off target. This is the primary defense.
- *
- * 2. DEDICATED HOLD CONTROLLERS - Zero tolerance/deadband so small persistent
- *    offsets (robot resting against another robot) are still corrected.
- *
- * 3. ADAPTIVE POWER - Normal holding uses a low, quiet power cap. When a
- *    disturbance is detected (error or velocity above threshold), the cap
- *    temporarily rises so the robot can fight back, then relaxes after
- *    CALM_DOWN_MS of calm. Prevents both "too weak to resist" and
- *    "always full power, oscillating".
- *
- * 4. ABANDON / RECAPTURE - If displaced farther than ABANDON_DISTANCE_IN
- *    (e.g. dragged across the field), the old target is abandoned and the
- *    hold re-anchors at the current pose instead of charging back.
- *
- * 5. INTEGRAL MANAGEMENT - Controllers reset when entering hold and when a
- *    disturbance clears, preventing windup from sustained pushes.
- *
- * Conventions:
- *   Pinpoint:   +X forward, +Y left, +heading counterclockwise.
- *   Drivetrain: +axial forward, +lateral right, +yaw clockwise.
- *
- * TUNING:
- *   - Robot gets pushed too easily -> raise VEL_DAMP_* gains.
- *   - Robot buzzes/jitters while holding -> lower VEL_DAMP_* gains.
- *   - Then adjust DISTURB_* thresholds and the power caps.
- */
 @TeleOp(name = "Hold Position Mirrored V2", group = "StarterBot")
 public class HoldPositionMirrored_V2 extends OpMode {
 
@@ -136,7 +110,7 @@ public class HoldPositionMirrored_V2 extends OpMode {
     // ------------------------------------------------------------------
     // Launcher
     // ------------------------------------------------------------------
-    public int launcher_target_velocity = 1265;
+    public int launcher_target_velocity = 1320;
     public final int LAUNCHER_MIN_VELOCITY = 50;
     public final int LAUNCHER_TIMEOUT = 5000;
 
@@ -178,6 +152,11 @@ public class HoldPositionMirrored_V2 extends OpMode {
             DRIVE_KP, DRIVE_KI, DRIVE_KD, 1.0,
             0.0, 0.0, false);
 
+    private final PIDController strafeController = new PIDController(STRAFE_KP, STRAFE_KI, STRAFE_KD, STRAFE_MAX_AUTO, STRAFE_TOLERANCE, STRAFE_DEADBAND, false, "Strafe", dBoardTelemetry);
+    private final PIDController yawController = new PIDController(YAW_KP, YAW_KI, YAW_KD, YAW_MAX_AUTO, YAW_TOLERANCE, YAW_DEADBAND, true, "Yaw", dBoardTelemetry);
+    private final PIDController driveController = new PIDController(DRIVE_KP, DRIVE_KI, DRIVE_KD, DRIVE_MAX_AUTO, DRIVE_TOLERANCE, DRIVE_DEADBAND, false, "Drive", dBoardTelemetry);
+
+
     // ==================================================================
     // OpMode lifecycle
     // ==================================================================
@@ -202,6 +181,8 @@ public class HoldPositionMirrored_V2 extends OpMode {
         leftRearDrive.setDirection(DcMotor.Direction.REVERSE);
         rightFrontDrive.setDirection(DcMotor.Direction.FORWARD);
         rightRearDrive.setDirection(DcMotor.Direction.FORWARD);
+
+        intake.setDirection(DcMotor.Direction.REVERSE);
 
         leftFrontDrive.setZeroPowerBehavior(BRAKE);
         leftRearDrive.setZeroPowerBehavior(BRAKE);
@@ -483,6 +464,7 @@ public class HoldPositionMirrored_V2 extends OpMode {
         rightFrontPower = Range.clip(rf, -1.0, 1.0);
         leftBackPower = Range.clip(lr, -1.0, 1.0);
         rightBackPower = Range.clip(rr, -1.0, 1.0);
+        if (lf != leftFrontPower || rf != rightFrontPower || lr != leftBackPower || rr != rightBackPower) telemetry.addLine("Warning: Drive power range clipped.");
 
         leftFrontDrive.setPower(leftFrontPower);
         rightFrontDrive.setPower(rightFrontPower);
@@ -495,13 +477,12 @@ public class HoldPositionMirrored_V2 extends OpMode {
     // ==================================================================
     public void controllerButtons() {
         if (gamepad1.squareWasPressed() || gamepad2.squareWasPressed()) {
-            field_centric_drive = true;
-        } else if (gamepad1.triangleWasPressed() || gamepad2.triangleWasPressed()) {
-            field_centric_drive = false;
+            field_centric_drive = !field_centric_drive;
         }
 
         if (gamepad1.circleWasPressed() || gamepad2.circleWasPressed()) {
             odo.resetPosAndIMU();
+            robotPosition = null;
             targetPos = null;
             holdingPosition = false;
             disturbed = false;
@@ -518,8 +499,128 @@ public class HoldPositionMirrored_V2 extends OpMode {
             launcher_target_velocity -= 5;
         }
 
+        if (gamepad1.triangleWasPressed()) {
+            telemetry.update();
+            telemetry.addLine("Going to position");
+            snapToRotation();
+
+        }
+
         launcher_target_velocity = Range.clip(launcher_target_velocity,
                 LAUNCHER_MIN_VELOCITY + 10, 3000);
+    }
+
+    public void snapToRotation() {
+        double heading = odo.getHeading(AngleUnit.DEGREES);
+        double target = 0;
+        if (heading <= 45 || heading > 315) {
+            target = 0;
+        } else if (heading > 45 && heading <= 135) {
+            target = 90;
+        } else if (heading > 135 && heading <= 225) {
+            target = 180;
+        } else if (heading > 225 && heading <= 315) {
+            target = 270;
+        }
+        telemetry.addData("Target heading: ", target);
+        telemetry.addData("Current heading: ", heading);
+        telemetry.update();
+
+        targetPos = new Pose2D (
+                DistanceUnit.MM,
+                targetPos.getX(DistanceUnit.MM),
+                targetPos.getY(DistanceUnit.MM),
+                AngleUnit.DEGREES,
+                target
+        );
+    }
+
+//    public void driveForGoTo(double axial, double lateral, double yaw) {
+//
+//        // Make field-centric
+//        Pose2D pos = odo.getPosition();
+//        double heading = pos.getHeading(AngleUnit.RADIANS);
+//
+//        // Get new speeds
+//        double strafe = lateral * Math.cos(-heading) - axial * Math.sin(-heading);
+//        double forward =  lateral * Math.sin(-heading) + axial * Math.cos(-heading);
+//
+//        // Counteract imperfect strafing
+//        forward = forward * 1.1;
+//
+//        // Fit range
+//        double denominator = Math.max(Math.abs(axial) + Math.abs(lateral) + Math.abs(yaw), 1);
+//        double leftFrontPower  = (forward + strafe + yaw) / denominator;
+//        double rightFrontPower = (forward - strafe - yaw) / denominator;
+//        double leftRearPower   = (forward - strafe + yaw) / denominator;
+//        double rightRearPower  = (forward + strafe - yaw) / denominator;
+//
+//        // Do something
+//        leftFrontDrive.setPower(leftFrontPower);
+//        leftRearDrive.setPower(leftRearPower);
+//        rightFrontDrive.setPower(rightFrontPower);
+//        rightRearDrive.setPower(rightRearPower);
+//    }
+//
+//    public void goTo(double yLocation, double xLocation, double headingDegree, double power, double holdTime, double pathTime) {
+//        xLocation = -1*DistanceUnit.INCH.fromUnit(DistanceUnit.MM, xLocation);
+//        yLocation = DistanceUnit.INCH.fromUnit(DistanceUnit.MM, yLocation);
+//
+//        ElapsedTime pathTimer = new ElapsedTime();
+//        ElapsedTime holdTimer = new ElapsedTime();
+//
+//        driveController.reset(yLocation, power);
+//        strafeController.reset(xLocation, power);
+//        yawController.reset(headingDegree, power);
+//        pathTimer.reset();
+//
+//        boolean exit = false;
+//
+//        while (!exit) {
+//            updatePositionAndTelemetry();
+//
+//            double xDistance = xLocation + getXPosition(DistanceUnit.INCH);
+//            double yDistance = yLocation - getYPosition(DistanceUnit.INCH);
+//
+//            telemetry.addData("X Distance from target:", xDistance);
+//            telemetry.addData("Y Distance form target:", yDistance);
+//
+//            // Rotate odometry input left 90 degrees
+//            double tempXDistance = xDistance;
+//            xDistance = 1 * yDistance;
+//            yDistance = -tempXDistance;
+//
+//            double lateralPower = strafeController.getOutputFromError(xDistance);
+//            double yawPower = yawController.getOutput(getHeading(AngleUnit.DEGREES));
+//            double axialPower = driveController.getOutputFromError(yDistance);
+//
+//            driveForGoTo(axialPower, -lateralPower, -yawPower);
+//
+//            if (pathTimer.seconds() > pathTime) {
+//                exit = true;
+//            }
+//
+//            if (driveController.isInPosition() && strafeController.isInPosition() && yawController.isInPosition()) {
+//                if (holdTimer.time() > holdTime) {
+//                    captureHoldTarget();
+//                    holdingPosition = true;
+//                    exit = true;
+//                }
+//            } else {
+//                holdTimer.reset();
+//            }
+//        }
+//        driveForGoTo(0, 0, 0);
+//    }
+
+    public void updatePositionAndTelemetry() {
+        odo.update();
+        robotPosition = odo.getPosition();
+
+        telemetry.addData("Y-Position", odo.getPosY(DistanceUnit.MM));
+        telemetry.addData("X-Position", odo.getPosX(DistanceUnit.MM));
+        telemetry.addData("Heading Deg", odo.getHeading(AngleUnit.DEGREES));
+        telemetry.update();
     }
 
     // ==================================================================
