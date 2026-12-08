@@ -62,8 +62,8 @@ public class AprilTagWebcam {
             telemetry.addLine(String.format("XYZ %6.1f %6.1f %6.1f  (inch)", cluster.ftcPose.x, cluster.ftcPose.y, cluster.ftcPose.z));
             telemetry.addLine(String.format("PRY %6.1f %6.1f %6.1f  (deg)", cluster.ftcPose.pitch, cluster.ftcPose.roll, cluster.ftcPose.yaw));
             telemetry.addLine(String.format("RBE %6.1f %6.1f %6.1f  (inch, deg, deg)", cluster.ftcPose.range, cluster.ftcPose.bearing, cluster.ftcPose.elevation));
+            telemetry.addLine(cluster.metadata.name + " visible: " + Boolean.toString(clusterIsVisible(cluster.metadata.name)));
         }
-        telemetry.addLine("Hi");
         List<AprilTagClusterDetection> detectedTags = getDetectedTags();
         for(AprilTagClusterDetection detection: detectedTags) {
             telemetry.addLine(String.valueOf(detection.metadata.name));
