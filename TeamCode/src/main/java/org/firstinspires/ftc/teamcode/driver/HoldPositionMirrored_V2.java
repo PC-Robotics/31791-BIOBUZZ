@@ -76,6 +76,7 @@ public class HoldPositionMirrored_V2 extends OpMode {
     private Pose2D targetPos;
 
     private final ElapsedTime lastLaunchMillis = new ElapsedTime();
+    private final ElapsedTime feedTimeout = new ElapsedTime();
     private final ElapsedTime calmTimer = new ElapsedTime();
 
     // ------------------------------------------------------------------
@@ -651,8 +652,11 @@ public class HoldPositionMirrored_V2 extends OpMode {
 
         double actualVelocity = launcher.getVelocity();
         double minVelocity = launcher_target_velocity - LAUNCHER_MIN_VELOCITY;
+        double launch_feed_speed = WINDMILL_LAUNCH_SPEED;
 
         if (launches > 0) {
+            if (feedTimeout.milliseconds() < 500) launch_feed_speed = 0;
+
             launcher.setVelocity(launcher_target_velocity);
 
             if (actualVelocity >= minVelocity) {
@@ -678,7 +682,7 @@ public class HoldPositionMirrored_V2 extends OpMode {
         boolean manualWindmill = gamepad1.left_bumper || gamepad2.left_bumper;
 
         double windmillPower = 0.0;
-        if (autoFeed || manualWindmill) windmillPower = WINDMILL_LAUNCH_SPEED;
+        if (autoFeed || manualWindmill) windmillPower = launch_feed_speed;
 
         if (gamepad1.dpad_left || gamepad2.dpad_left) windmillPower = -1.0;
         if (gamepad1.dpad_right || gamepad2.dpad_right) windmillPower = 1.0;
