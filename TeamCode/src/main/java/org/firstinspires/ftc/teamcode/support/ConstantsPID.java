@@ -40,5 +40,8 @@ public class ConstantsPID
     public static final double ODOMETRY_Y_OFFSET = -50;
     public static final double WINDMILL_LAUNCH_SPEED = 1;
 
+    public static final double LAUNCHER_P_VALUE = 250;
+    public static final double LAUNCHER_F_VALUE = 12.7;
+
 
 }

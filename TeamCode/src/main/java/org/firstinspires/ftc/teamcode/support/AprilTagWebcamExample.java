@@ -3,11 +3,12 @@ package org.firstinspires.ftc.teamcode.support;
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 
-import org.firstinspires.ftc.vision.apriltag.AprilTagSingleDetection;
+import org.firstinspires.ftc.vision.apriltag.AprilTagClusterDetection;
 
 @Autonomous(name = "Test AprilTag", group = "StarterBot")
 public class AprilTagWebcamExample extends OpMode {
     AprilTagWebcam aprilTagWebcam = new AprilTagWebcam();
+    final double cameraAngle = Math.toRadians(38);
 
     @Override
     public void init() {
@@ -16,18 +17,20 @@ public class AprilTagWebcamExample extends OpMode {
 
     @Override
     public void loop() {
-//        for (int i=aprilTagWebcam.getAllDetections().size(); i > 0; i--) {
-//            aprilTagWebcam.update();
-//            AprilTagSingleDetection detectedTag = aprilTagWebcam.getTagBySpecificId(i);
-//            aprilTagWebcam.displayDetectionTelemetry(detectedTag);
-//        }
+        aprilTagWebcam.update();
+        double heading = -9999;
+        AprilTagClusterDetection cluster = aprilTagWebcam.getTagBySpecificName("BLUE SCORING");
+        if (cluster != null) {
+            double x = cluster.ftcPose.x;
+            double y = cluster.ftcPose.y;
+            double z = cluster.ftcPose.z;
+            heading = Math.atan(x / (y * Math.cos(cameraAngle) - z * Math.sin(cameraAngle)));
+            telemetry.addData("x: ", x);
+            telemetry.addData("y: ", y);
+            telemetry.addData("z: ", z);
+        }
+        telemetry.addData("Heading: ", heading);
 
-        telemetry.addData("# Tags Detected", aprilTagWebcam.getAllDetections().size());
-        telemetry.addData("Raw Single Tags", (aprilTagWebcam.getDetectedTags()).toString());
-    }
-
-    @Override
-    public void stop() {
-        aprilTagWebcam.stop();
+        telemetry.update();
     }
 }

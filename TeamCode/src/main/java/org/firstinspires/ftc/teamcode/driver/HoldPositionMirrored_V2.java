@@ -9,6 +9,8 @@ import static org.firstinspires.ftc.teamcode.support.ConstantsPID.DRIVE_KI;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.DRIVE_KP;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.DRIVE_MAX_AUTO;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.DRIVE_TOLERANCE;
+import static org.firstinspires.ftc.teamcode.support.ConstantsPID.LAUNCHER_F_VALUE;
+import static org.firstinspires.ftc.teamcode.support.ConstantsPID.LAUNCHER_P_VALUE;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.ODOMETRY_X_OFFSET;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.ODOMETRY_Y_OFFSET;
 import static org.firstinspires.ftc.teamcode.support.ConstantsPID.STRAFE_DEADBAND;
@@ -198,7 +200,7 @@ public class HoldPositionMirrored_V2 extends OpMode {
 
         launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
-                new PIDFCoefficients(40, 0, 0, 12.5));
+                new PIDFCoefficients(LAUNCHER_P_VALUE, 0, 0, LAUNCHER_F_VALUE));
 
         rightIntakeServo.setDirection(DcMotorSimple.Direction.REVERSE);
 
