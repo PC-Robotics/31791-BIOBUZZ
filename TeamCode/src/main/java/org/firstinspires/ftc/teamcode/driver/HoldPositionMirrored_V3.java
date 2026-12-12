@@ -1,4 +1,3 @@
-// This file has been AI Generated and human modified
 package org.firstinspires.ftc.teamcode.driver;
 
 import static com.qualcomm.robotcore.hardware.DcMotor.ZeroPowerBehavior.BRAKE;
@@ -43,7 +42,6 @@ import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 import org.firstinspires.ftc.robotcore.external.navigation.Pose2D;
 import org.firstinspires.ftc.robotcore.external.navigation.UnnormalizedAngleUnit;
-import org.firstinspires.ftc.teamcode.apriltag.AprilTagDetector;
 import org.firstinspires.ftc.teamcode.support.AprilTagWebcam;
 import org.firstinspires.ftc.teamcode.support.GoBildaPinpointDriver;
 import org.firstinspires.ftc.teamcode.support.PIDController;
@@ -542,84 +540,6 @@ public class HoldPositionMirrored_V3 extends OpMode {
                 (targetPos.getHeading(AngleUnit.RADIANS) - heading)
         );
     }
-
-//    public void driveForGoTo(double axial, double lateral, double yaw) {
-//
-//        // Make field-centric
-//        Pose2D pos = odo.getPosition();
-//        double heading = pos.getHeading(AngleUnit.RADIANS);
-//
-//        // Get new speeds
-//        double strafe = lateral * Math.cos(-heading) - axial * Math.sin(-heading);
-//        double forward =  lateral * Math.sin(-heading) + axial * Math.cos(-heading);
-//
-//        // Counteract imperfect strafing
-//        forward = forward * 1.1;
-//
-//        // Fit range
-//        double denominator = Math.max(Math.abs(axial) + Math.abs(lateral) + Math.abs(yaw), 1);
-//        double leftFrontPower  = (forward + strafe + yaw) / denominator;
-//        double rightFrontPower = (forward - strafe - yaw) / denominator;
-//        double leftRearPower   = (forward - strafe + yaw) / denominator;
-//        double rightRearPower  = (forward + strafe - yaw) / denominator;
-//
-//        // Do something
-//        leftFrontDrive.setPower(leftFrontPower);
-//        leftRearDrive.setPower(leftRearPower);
-//        rightFrontDrive.setPower(rightFrontPower);
-//        rightRearDrive.setPower(rightRearPower);
-//    }
-//
-//    public void goTo(double yLocation, double xLocation, double headingDegree, double power, double holdTime, double pathTime) {
-//        xLocation = -1*DistanceUnit.INCH.fromUnit(DistanceUnit.MM, xLocation);
-//        yLocation = DistanceUnit.INCH.fromUnit(DistanceUnit.MM, yLocation);
-//
-//        ElapsedTime pathTimer = new ElapsedTime();
-//        ElapsedTime holdTimer = new ElapsedTime();
-//
-//        driveController.reset(yLocation, power);
-//        strafeController.reset(xLocation, power);
-//        yawController.reset(headingDegree, power);
-//        pathTimer.reset();
-//
-//        boolean exit = false;
-//
-//        while (!exit) {
-//            updatePositionAndTelemetry();
-//
-//            double xDistance = xLocation + getXPosition(DistanceUnit.INCH);
-//            double yDistance = yLocation - getYPosition(DistanceUnit.INCH);
-//
-//            telemetry.addData("X Distance from target:", xDistance);
-//            telemetry.addData("Y Distance form target:", yDistance);
-//
-//            // Rotate odometry input left 90 degrees
-//            double tempXDistance = xDistance;
-//            xDistance = 1 * yDistance;
-//            yDistance = -tempXDistance;
-//
-//            double lateralPower = strafeController.getOutputFromError(xDistance);
-//            double yawPower = yawController.getOutput(getHeading(AngleUnit.DEGREES));
-//            double axialPower = driveController.getOutputFromError(yDistance);
-//
-//            driveForGoTo(axialPower, -lateralPower, -yawPower);
-//
-//            if (pathTimer.seconds() > pathTime) {
-//                exit = true;
-//            }
-//
-//            if (driveController.isInPosition() && strafeController.isInPosition() && yawController.isInPosition()) {
-//                if (holdTimer.time() > holdTime) {
-//                    captureHoldTarget();
-//                    holdingPosition = true;
-//                    exit = true;
-//                }
-//            } else {
-//                holdTimer.reset();
-//            }
-//        }
-//        driveForGoTo(0, 0, 0);
-//    }
 
     public void updatePositionAndTelemetry() {
         odo.update();

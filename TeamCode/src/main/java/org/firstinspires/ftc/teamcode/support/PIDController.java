@@ -29,8 +29,7 @@ public class PIDController {
 
     public PIDController(double Kp, double Ki, double Kd,
                          double outputLimit, double tolerance,
-                         double deadband, boolean circular)
-    {
+                         double deadband, boolean circular) {
         this.Kp = Kp;
         this.Ki = Ki;
         this.Kd = Kd;
@@ -44,8 +43,7 @@ public class PIDController {
     public PIDController(double Kp, double Ki, double Kd,
                          double outputLimit, double tolerance,
                          double deadband, boolean circular,
-                         String name, Telemetry telemetry)
-    {
+                         String name, Telemetry telemetry) {
         this(Kp, Ki, Kd, outputLimit, tolerance, deadband, circular);
         this.name = name;
         this.telemetry = telemetry;
@@ -57,28 +55,23 @@ public class PIDController {
         this.Kd = Kd;
     }
 
-    public double getOutput(double input)
-    {
+    public double getOutput(double input) {
         double error = setPoint - input;
         return getOutputFromError(error);
     }
 
-    public boolean isInPosition()
-    {
+    public boolean isInPosition() {
         return inPosition;
     }
 
-    public double getSetPoint()
-    {
+    public double getSetPoint() {
         return setPoint;
     }
 
-    public double getOutputFromError(double error)
-    {
+    public double getOutputFromError(double error) {
         double output;
 
-        if (Math.abs(error) < deadband)
-        {
+        if (Math.abs(error) < deadband) {
             output = 0;
         }
         else {
@@ -91,6 +84,9 @@ public class PIDController {
             if (dt <= 0.0001) dt = 0.0001;
 
             integralSum += error * dt;
+
+            double maxIntegral = liveOutputLimit / (Ki != 0 ? Ki : 1.0);
+            integralSum = Range.clip(integralSum, -maxIntegral, maxIntegral);
 
             double derivative = 0;
             if (lastError != 0.0) {
@@ -113,22 +109,19 @@ public class PIDController {
         return Range.clip(output, -liveOutputLimit, liveOutputLimit);
     }
 
-    public void reset(double setPoint, double powerLimit)
-    {
+    public void reset(double setPoint, double powerLimit) {
         this.setPoint = setPoint;
         liveOutputLimit = Math.abs(powerLimit);
         reset();
     }
 
-    public void reset(double setPoint)
-    {
+    public void reset(double setPoint) {
         this.setPoint = setPoint;
         liveOutputLimit = outputLimit;
         reset();
     }
 
-    public void reset()
-    {
+    public void reset() {
         cycleTime.reset();
         inPosition = false;
         lastError = 0.0;
