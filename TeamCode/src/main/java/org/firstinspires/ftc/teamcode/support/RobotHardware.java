@@ -7,6 +7,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -32,7 +33,8 @@ public class RobotHardware {
     private DcMotor intake = null;
     private CRServo leftIntakeServo = null;
     private CRServo rightIntakeServo = null;
-    private CRServo windmillServo = null;
+    private CRServo rightFeed = null;
+    private CRServo leftFeed = null;
 
     // Odometry Driver
     public GoBildaPinpointDriver odo;
@@ -83,9 +85,12 @@ public class RobotHardware {
 
         intake = hardwareMap.get(DcMotor.class, "intake");
         launcher = hardwareMap.get(DcMotorEx.class, "launcher");
-        windmillServo = hardwareMap.get(CRServo.class, "windmillServo");
+        leftFeed = hardwareMap.get(CRServo.class, "leftFeed");
+        rightFeed = hardwareMap.get(CRServo.class, "rightFeed");
         leftIntakeServo = hardwareMap.get(CRServo.class, "left_intake_servo");
         rightIntakeServo = hardwareMap.get(CRServo.class, "right_intake_servo");
+
+        intake.setDirection(DcMotorSimple.Direction.REVERSE);
 
         updatePositionAndTelemetry();
     }
@@ -130,6 +135,11 @@ public class RobotHardware {
         rightRearDrive.setPower(rightRearPower);
     }
 
+    public void setFeed(double speed) {
+        leftFeed.setPower(speed);
+        rightFeed.setPower(speed);
+    }
+
     public void launch(double millis) {
         ElapsedTime time = new ElapsedTime();
         time.reset();
@@ -137,11 +147,11 @@ public class RobotHardware {
         while(time.milliseconds() < millis) {
             launcher.setVelocity(LAUNCHER_TARGET_VELOCITY);
             if (launcher.getVelocity() > (LAUNCHER_TARGET_VELOCITY - LAUNCHER_MIN_VELOCITY)) {
-                windmillServo.setPower(1);
+                setFeed(1);
                 intake(0.5);
             } else {
                 intake(0);
-                windmillServo.setPower(0);
+                setFeed(0);
             }
         }
         launcher.setVelocity(0);
@@ -163,7 +173,7 @@ public class RobotHardware {
 
         while (opMode.opModeIsActive() && launches > 0) {
             if (lastLaunchMillis.milliseconds() > timeoutMillis) {
-                windmillServo.setPower(0);
+                setFeed(0);
                 intake(0);
                 launcher.setVelocity(0);
                 return launches;
@@ -181,14 +191,14 @@ public class RobotHardware {
             }
 
             if (launches > 0 && launcher.getVelocity() > (LAUNCHER_TARGET_VELOCITY - LAUNCHER_MIN_VELOCITY)) {
-                windmillServo.setPower(1);
+                setFeed(1);
                 intake(0.5);
             } else {
                 intake(0);
-                windmillServo.setPower(0);
+                setFeed(0);
             }
         }
-        windmillServo.setPower(0);
+        setFeed(0);
         launcher.setVelocity(0);
         intake(0);
         return 0;
