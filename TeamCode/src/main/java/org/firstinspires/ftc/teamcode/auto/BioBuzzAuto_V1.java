@@ -20,9 +20,10 @@ public class BioBuzzAuto_V1 extends LinearOpMode {
 //            bot.goTo(-2820, 200, 0, 1, 0.5, 5);
 //            bot.goTo(-2820, 1020, -90, 1, 0.5, 5);
 //            bot.goTo(-3320, 1020, -90, 1, 1, 5);
+            bot.goTo(0, -150, 0, 1, 1, 5);
             bot.launch(4, 2000);
-            bot.goTo(-900, -100, 0, 1, 1, 5);
-            bot.goTo(-900, -2200, 0, 1, 1, 5);
+            bot.goTo(-1050, -100, 90, 1, 1, 5);
+            bot.goTo(-1050, -2200, 90, 1, 1, 5);
             bot.goTo(-1200,  -2200, 90, 1, 1, 5);
 
         }

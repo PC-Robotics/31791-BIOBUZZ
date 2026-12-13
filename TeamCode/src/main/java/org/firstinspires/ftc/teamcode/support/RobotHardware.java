@@ -1,6 +1,8 @@
 package org.firstinspires.ftc.teamcode.support;
 
-import static org.firstinspires.ftc.teamcode.support.ConstantsPID.*;
+import static org.firstinspires.ftc.teamcode.support.Constants.*;
+import static org.firstinspires.ftc.teamcode.support.ConstantsPID.LAUNCHER_F_VALUE;
+import static org.firstinspires.ftc.teamcode.support.ConstantsPID.LAUNCHER_P_VALUE;
 
 import com.acmerobotics.dashboard.FtcDashboard;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
@@ -9,6 +11,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -21,6 +24,8 @@ public class RobotHardware {
     private final LinearOpMode opMode;
     private final HardwareMap hardwareMap;
     private final Telemetry telemetry;
+
+    private boolean normalMode = false;
 
     // Drivetrain
     private DcMotor leftFrontDrive = null;
@@ -93,6 +98,10 @@ public class RobotHardware {
         intake.setDirection(DcMotorSimple.Direction.REVERSE);
 
         updatePositionAndTelemetry();
+
+        launcher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        launcher.setPIDFCoefficients(DcMotor.RunMode.RUN_USING_ENCODER,
+                new PIDFCoefficients(LAUNCHER_P_VALUE, 0, 0, LAUNCHER_F_VALUE));
     }
 
     // --- Simple Helpers ---
@@ -104,6 +113,10 @@ public class RobotHardware {
         intake.setPower(power);
         leftIntakeServo.setPower(power);
         rightIntakeServo.setPower(power);
+    }
+
+    public void setXYNormalMode(boolean normal) {
+        normalMode = normal;
     }
 
 
@@ -207,6 +220,12 @@ public class RobotHardware {
     public void goTo(double yLocation, double xLocation, double headingDegree, double power, double holdTime, double pathTime) {
         xLocation = -1*DistanceUnit.INCH.fromUnit(DistanceUnit.MM, xLocation);
         yLocation = DistanceUnit.INCH.fromUnit(DistanceUnit.MM, yLocation);
+
+        if (normalMode) {
+            double tempXrealY = xLocation;
+            xLocation = -1*yLocation;
+            yLocation = tempXrealY;
+        }
 
         ElapsedTime pathTimer = new ElapsedTime();
         ElapsedTime holdTimer = new ElapsedTime();

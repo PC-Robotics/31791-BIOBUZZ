@@ -34,7 +34,7 @@ public class Constants
     //Constants dealing with launch velocity
     public static final double LAUNCHER_TARGET_VELOCITY = 1270; // Target launcher speed for pollen
     public static final double LAUNCHER_MIN_VELOCITY = 50; // An offset from target
-    public static final double LAUNCHER_THRESHOLD = 100;
+    public static final double LAUNCHER_THRESHOLD = 50;
 
     public static final double ODOMETRY_X_OFFSET = -86;
     public static final double ODOMETRY_Y_OFFSET = -50;
